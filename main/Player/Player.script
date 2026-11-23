@@ -57,8 +57,6 @@ function update(self, dt)
 	pos = pos + self.velocity * dt
 	go.set_position(pos)
 	self.input_dir = vmath.vector3()
-
-	print(self.speed)
 end
 
 

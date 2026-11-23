@@ -1,0 +1,108 @@
+go.property("speed", 300)
+go.property("sprint_multiplier", 1.4)
+go.property("accel", 1500)
+go.property("sprint_accel", 1500)
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	self.input_dir = vmath.vector3()
+	self.velocity = vmath.vector3()
+	self.accel = 6000
+
+	self.speed_scale = 1.0
+	self.sprinting = false
+
+	self.sprint_accel = 4000
+end
+
+function final(self)
+	-- Add finalization code here
+	-- Learn more: https://defold.com/manuals/script/
+	-- Remove this function if not needed
+end
+
+local function move_toward(current, target, max_delta)
+	local delta = target - current
+	local length = vmath.length(delta)
+	if length <= max_delta or length == 0 then
+		return target
+	end
+	return current + vmath.normalize(delta) * max_delta
+end
+
+local function move_toward_scalar(current, target, max_delta)
+	if math.abs(target - current) <= max_delta then
+		return target
+	end
+	return current + (target > current and max_delta or -max_delta)
+end
+
+function update(self, dt)
+	if vmath.length_sqr(self.input_dir) > 1 then
+		self.input_dir = vmath.normalize(self.input_dir)
+	end
+
+	local target_scale = self.sprinting and self.sprint_multiplier or 1.0
+	self.speed_scale = move_toward_scalar(self.speed_scale, target_scale, self.sprint_accel * dt)
+	
+	local target_velocity = self.input_dir * self.speed * self.speed_scale
+	if self.sprinting then
+		self.velocity = move_toward(self.velocity, target_velocity, self.sprint_accel * dt)
+	else
+		self.velocity = move_toward(self.velocity, target_velocity, self.accel * dt)
+	end
+	
+
+	local pos = go.get_position()
+	pos = pos + self.velocity * dt
+	go.set_position(pos)
+	self.input_dir = vmath.vector3()
+
+	print(self.speed)
+end
+
+
+
+function late_update(self, dt)
+	-- This function is called at the end of update cycle but before render
+	-- Learn more: https://defold.com/manuals/script/
+	-- Remove this function if not needed
+end
+
+function fixed_update(self, dt)
+	-- This function is called if 'Fixed Update Frequency' is enabled in the Engine section of game.project
+	-- Can be coupled with fixed updates of the physics simulation if 'Use Fixed Timestep' is enabled in
+	-- Physics section of game.project
+	-- Add update code here
+	-- Learn more: https://defold.com/manuals/script/
+	-- Remove this function if not needed
+end
+
+function on_message(self, message_id, message, sender)
+	-- Add message-handling code here
+	-- Learn more: https://defold.com/manuals/message-passing/
+	-- Remove this function if not needed
+end
+
+function on_input(self, action_id, action)
+	if action_id == hash("MoveUp") then
+		self.input_dir.y = 1
+	elseif action_id == hash("MoveDown") then
+		self.input_dir.y = -1
+	elseif action_id == hash("MoveLeft") then
+		self.input_dir.x = -1
+	elseif action_id == hash("MoveRight") then
+		self.input_dir.x = 1
+	end
+
+	if action_id == hash("Sprint") then
+		self.sprinting = action.pressed or (action.value and action.value > 0)
+		return
+	end
+end
+
+function on_reload(self)
+	-- Add reload-handling code here
+	-- Learn more: https://defold.com/manuals/hot-reload/
+	-- Remove this function if not needed
+end

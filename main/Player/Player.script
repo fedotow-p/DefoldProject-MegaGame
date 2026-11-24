@@ -3,6 +3,10 @@ go.property("sprint_multiplier", 1.4)
 go.property("accel", 1500)
 go.property("sprint_accel", 1500)
 
+local weapons = {
+	pistol = { damage = 1, speed = 600, sprite_id = hash("bullet")}
+}
+
 function init(self)
 	msg.post(".", "acquire_input_focus")
 	self.input_dir = vmath.vector3()
@@ -13,6 +17,8 @@ function init(self)
 	self.sprinting = false
 
 	self.sprint_accel = 4000
+
+	self.weapon_type = "pistol"
 end
 
 function final(self)
@@ -76,10 +82,40 @@ function fixed_update(self, dt)
 	-- Remove this function if not needed
 end
 
+local function screen_to_world(screen_pos)
+	local camera_url = "/Camera#camera"
+	local view = camera.get_view(camera_url)
+	local proj = camera.get_projection(camera_url)
+	local inv_vp = vmath.inv(proj * view)
+
+	local width, height = window.get_size()
+	local ndc = vmath.vector4(
+		(screen_pos.x / width) * 2 - 1,
+		(screen_pos.y / height) * 2 - 1,
+		0, 1
+	)
+	local world = inv_vp * ndc
+	world = world / world.w
+	return vmath.vector3(world.x, world.y, 0)
+end
+
 function on_message(self, message_id, message, sender)
-	-- Add message-handling code here
-	-- Learn more: https://defold.com/manuals/message-passing/
-	-- Remove this function if not needed
+	if message_id == hash("cursor_click") then
+		local data = weapons[self.weapon_type]
+		if not data then return end
+
+		local muzzle_pos = go.get_world_position()
+		local screen_pos = vmath.vector3(message.x, message.y, 0)
+		local target_pos = screen_to_world(screen_pos)
+		local direction = vmath.normalize(target_pos - muzzle_pos)
+		direction.z = 0
+
+		factory.create("#weapon_factory", muzzle_pos, nil, {
+			direction = direction,
+			sprite_id = data.sprite_id,
+			damage = data.damage
+		})
+	end
 end
 
 function on_input(self, action_id, action)

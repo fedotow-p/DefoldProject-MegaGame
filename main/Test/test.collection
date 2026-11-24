@@ -45,7 +45,7 @@ embedded_instances {
   }
 }
 embedded_instances {
-  id: "go"
+  id: "cursor"
   data: "components {\n"
   "  id: \"Cursor\"\n"
   "  component: \"/main/Camera/Cursor.script\"\n"

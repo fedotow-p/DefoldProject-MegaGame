@@ -2,6 +2,10 @@ components {
   id: "Player"
   component: "/main/Player/Player.script"
 }
+components {
+  id: "weapon_factory"
+  component: "/main/Weapons/weapon_factory.factory"
+}
 embedded_components {
   id: "sprite"
   type: "sprite"

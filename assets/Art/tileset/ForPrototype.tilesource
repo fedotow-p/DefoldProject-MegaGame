@@ -1,0 +1,57 @@
+image: "/assets/Art/png/TilesetForLevelDis.png"
+tile_width: 16
+tile_height: 16
+collision: "/assets/Art/png/TilesetForLevelDis.png"
+convex_hulls {
+  index: 0
+  count: 4
+  collision_group: "obstacle"
+}
+convex_hulls {
+  index: 4
+  count: 4
+  collision_group: "default"
+}
+convex_hulls {
+  index: 8
+  count: 4
+  collision_group: "default"
+}
+convex_hulls {
+  index: 12
+  count: 4
+  collision_group: "obstacle"
+}
+convex_hulls {
+  index: 16
+  count: 0
+  collision_group: "default"
+}
+convex_hulls {
+  index: 16
+  count: 0
+  collision_group: "default"
+}
+convex_hulls {
+  index: 16
+  count: 0
+  collision_group: "obstacle"
+}
+convex_hulls {
+  index: 16
+  count: 0
+  collision_group: "obstacle"
+}
+convex_hulls {
+  index: 16
+  count: 0
+  collision_group: "obstacle"
+}
+collision_groups: "default"
+collision_groups: "obstacle"
+animations {
+  id: "anim"
+  start_tile: 1
+  end_tile: 1
+}
+extrude_borders: 2

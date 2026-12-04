@@ -4,9 +4,8 @@ instances {
   prototype: "/main/Player/Player.go"
   children: "Camera"
   position {
-    x: 640.0
-    y: 360.0
-    z: 1.0
+    x: 152.0
+    y: 252.0
   }
   component_properties {
     id: "Player"
@@ -31,10 +30,23 @@ embedded_instances {
   "  id: \"Level1\"\n"
   "  component: \"/assets/Art/tileset/Level1.tilemap\"\n"
   "}\n"
+  "embedded_components {\n"
+  "  id: \"collisionobject\"\n"
+  "  type: \"collisionobject\"\n"
+  "  data: \"collision_shape: \\\"/assets/Art/tileset/Level1.tilemap\\\"\\n"
+  "type: COLLISION_OBJECT_TYPE_STATIC\\n"
+  "mass: 0.0\\n"
+  "friction: 0.1\\n"
+  "restitution: 0.5\\n"
+  "group: \\\"default\\\"\\n"
+  "mask: \\\"player\\\"\\n"
+  "\"\n"
+  "}\n"
   ""
   position {
-    x: 640.0
-    y: 360.0
+    x: 384.0
+    y: 320.0
+    z: -1.0
   }
   scale3 {
     x: 4.0
@@ -52,4 +64,8 @@ embedded_instances {
   "  component: \"/assets/gui/cursor.gui\"\n"
   "}\n"
   ""
+  position {
+    x: -488.0
+    y: -108.0
+  }
 }

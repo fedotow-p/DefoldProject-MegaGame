@@ -13,6 +13,8 @@ function init(self)
 	self.velocity = vmath.vector3()
 	self.accel = 6000
 
+	self.correction = vmath.vector3()
+	
 	self.speed_scale = 1.0
 	self.sprinting = false
 
@@ -44,6 +46,7 @@ local function move_toward_scalar(current, target, max_delta)
 end
 
 function update(self, dt)
+	self.correction = vmath.vector3()
 	if vmath.length_sqr(self.input_dir) > 1 then
 		self.input_dir = vmath.normalize(self.input_dir)
 	end
@@ -100,14 +103,55 @@ local function screen_to_world(screen_pos)
 end
 
 function on_message(self, message_id, message, sender)
-	if message_id == hash("cursor_click") then
+	if message_id == hash("contact_point_response") then
+		if message.other_group == hash("obstacle") then
+
+			local normal = message.normal
+			local distance = message.distance
+
+			-- Разрешение коллизии
+			if distance > 0 then
+				local projection = vmath.dot(
+					self.correction, normal
+				)
+
+				local remaining = distance - projection
+
+				if remaining > 0 then
+					local compensation = normal * remaining
+
+					go.set_position(
+						go.get_position() + compensation
+					)
+
+					self.correction =
+						self.correction + compensation
+				end
+			end
+
+			-- Убираем скорость в направлении стены
+			local velocity_dot = vmath.dot(
+				self.velocity, normal
+			)
+
+			if velocity_dot < 0 then
+				self.velocity =
+					self.velocity - normal * velocity_dot
+			end
+		end
+
+	elseif message_id == hash("cursor_click") then
 		local data = weapons[self.weapon_type]
 		if not data then return end
 
 		local muzzle_pos = go.get_world_position()
-		local screen_pos = vmath.vector3(message.x, message.y, 0)
+		local screen_pos = vmath.vector3(
+			message.x, message.y, 0
+		)
 		local target_pos = screen_to_world(screen_pos)
-		local direction = vmath.normalize(target_pos - muzzle_pos)
+		local direction = vmath.normalize(
+			target_pos - muzzle_pos
+		)
 		direction.z = 0
 
 		factory.create("#weapon_factory", muzzle_pos, nil, {

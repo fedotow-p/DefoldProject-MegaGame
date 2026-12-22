@@ -2,6 +2,7 @@ go.property("speed", 300)
 go.property("sprint_multiplier", 1.4)
 go.property("accel", 1500)
 go.property("sprint_accel", 1500)
+go.property("camera_follow_speed", 5)
 
 local portals = require "main.Weapons.portals"
 local center = vmath.vector3(0, -5.5, 0)
@@ -25,6 +26,8 @@ function init(self)
 	self.sprint_accel = 4000
 
 	self.coast = 0
+	self.camera_position = go.get_position()
+	self.camera_offset = go.get_position("/Camera")
 	self.aim = vmath.vector3(1, 0, 0)
 	portals.reset()
 	select_gun(self, true)
@@ -67,12 +70,40 @@ function update(self, dt)
 	local target = start + self.velocity * dt
 	local exit, velocity, fraction = portals.cross(start, target, self.velocity, true)
 	if exit then
+		self.hold_camera = true
 		self.velocity = velocity
 		self.coast = 0.15
 		target = exit + velocity * (dt * (1 - fraction))
 	end
 	go.set_position(target - center)
 	self.input_dir = vmath.vector3()
+end
+
+local function aim_at_cursor(self)
+	local delta = camera.screen_xy_to_world(self.cursor_x, self.cursor_y) - go.get_position()
+	delta.z = 0
+	if vmath.length_sqr(delta) < 0.01 then return false end
+	self.aim = vmath.normalize(delta)
+	go.set_rotation(vmath.quat_rotation_z(math.atan2(delta.y, delta.x)), "/Gun")
+	go.set_position(self.aim * 22 + vmath.vector3(0, 0, 0.4), "/Gun")
+	sprite.set_vflip("/Gun#sprite", delta.x < 0)
+	return true
+end
+
+function late_update(self, dt)
+	-- Camera is a child: compensate for player motion after collision resolution.
+	local player = go.get_position()
+	local blend = 1 - math.exp(-self.camera_follow_speed * dt)
+	if self.hold_camera then
+		-- Keep the previous world position for the frame of the portal crossing.
+		self.hold_camera = false
+	elseif self.camera_follow_speed <= 0 then
+		self.camera_position = player
+	else
+		self.camera_position = vmath.lerp(blend, self.camera_position, player)
+	end
+	go.set_position(self.camera_offset + (self.camera_position - player), "/Camera")
+	if self.cursor_x then aim_at_cursor(self) end
 end
 
 function on_message(self, message_id, message, sender)
@@ -114,15 +145,10 @@ function on_message(self, message_id, message, sender)
 		end
 
 	elseif message_id == hash("aim") then
-		local pos = go.get_position()
-		local delta = camera.screen_xy_to_world(message.x, message.y) - pos
-		delta.z = 0
-		if vmath.length_sqr(delta) < 0.01 then return end
-		self.aim = vmath.normalize(delta)
-		go.set_rotation(vmath.quat_rotation_z(math.atan2(delta.y, delta.x)), "/Gun")
-		go.set_position(self.aim * 22 + vmath.vector3(0, 0, 0.4), "/Gun")
-		sprite.set_vflip("/Gun#sprite", delta.x < 0)
+		self.cursor_x, self.cursor_y = message.x, message.y
 		if message.button == 0 or (not self.portal_gun and message.button == 2) then return end
+		if not aim_at_cursor(self) then return end
+		local pos = go.get_position()
 		pos.z = 0.6
 		factory.create("#weapon_factory", pos, nil, {
 			direction = self.aim,

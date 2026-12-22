@@ -18,6 +18,18 @@ key_trigger {
   input: KEY_LSHIFT
   action: "Sprint"
 }
+key_trigger {
+  input: KEY_1
+  action: "pistol"
+}
+key_trigger {
+  input: KEY_2
+  action: "portal_gun"
+}
+mouse_trigger {
+  input: MOUSE_BUTTON_RIGHT
+  action: "secondary"
+}
 mouse_trigger {
   input: MOUSE_BUTTON_LEFT
   action: "touch"

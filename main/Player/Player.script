@@ -3,9 +3,13 @@ go.property("sprint_multiplier", 1.4)
 go.property("accel", 1500)
 go.property("sprint_accel", 1500)
 
-local weapons = {
-	pistol = { damage = 1, speed = 600, sprite_id = hash("bullet")}
-}
+local portals = require "main.Weapons.portals"
+local center = vmath.vector3(0, -5.5, 0)
+
+local function select_gun(self, enabled)
+	self.portal_gun = enabled
+	msg.post("/Gun#sprite", enabled and "enable" or "disable")
+end
 
 function init(self)
 	msg.post(".", "acquire_input_focus")
@@ -20,13 +24,10 @@ function init(self)
 
 	self.sprint_accel = 4000
 
-	self.weapon_type = "pistol"
-end
-
-function final(self)
-	-- Add finalization code here
-	-- Learn more: https://defold.com/manuals/script/
-	-- Remove this function if not needed
+	self.coast = 0
+	self.aim = vmath.vector3(1, 0, 0)
+	portals.reset()
+	select_gun(self, true)
 end
 
 local function move_toward(current, target, max_delta)
@@ -55,51 +56,23 @@ function update(self, dt)
 	self.speed_scale = move_toward_scalar(self.speed_scale, target_scale, self.sprint_accel * dt)
 	
 	local target_velocity = self.input_dir * self.speed * self.speed_scale
-	if self.sprinting then
-		self.velocity = move_toward(self.velocity, target_velocity, self.sprint_accel * dt)
+	if self.coast > 0 then
+		self.coast = self.coast - dt
 	else
-		self.velocity = move_toward(self.velocity, target_velocity, self.accel * dt)
+		local accel = self.sprinting and self.sprint_accel or self.accel
+		self.velocity = move_toward(self.velocity, target_velocity, accel * dt)
 	end
-	
 
-	local pos = go.get_position()
-	pos = pos + self.velocity * dt
-	go.set_position(pos)
+	local start = go.get_position() + center
+	local target = start + self.velocity * dt
+	local exit, velocity, fraction = portals.cross(start, target, self.velocity, true)
+	if exit then
+		self.velocity = velocity
+		self.coast = 0.15
+		target = exit + velocity * (dt * (1 - fraction))
+	end
+	go.set_position(target - center)
 	self.input_dir = vmath.vector3()
-end
-
-
-
-function late_update(self, dt)
-	-- This function is called at the end of update cycle but before render
-	-- Learn more: https://defold.com/manuals/script/
-	-- Remove this function if not needed
-end
-
-function fixed_update(self, dt)
-	-- This function is called if 'Fixed Update Frequency' is enabled in the Engine section of game.project
-	-- Can be coupled with fixed updates of the physics simulation if 'Use Fixed Timestep' is enabled in
-	-- Physics section of game.project
-	-- Add update code here
-	-- Learn more: https://defold.com/manuals/script/
-	-- Remove this function if not needed
-end
-
-local function screen_to_world(screen_pos)
-	local camera_url = "/Camera#camera"
-	local view = camera.get_view(camera_url)
-	local proj = camera.get_projection(camera_url)
-	local inv_vp = vmath.inv(proj * view)
-
-	local width, height = window.get_size()
-	local ndc = vmath.vector4(
-		(screen_pos.x / width) * 2 - 1,
-		(screen_pos.y / height) * 2 - 1,
-		0, 1
-	)
-	local world = inv_vp * ndc
-	world = world / world.w
-	return vmath.vector3(world.x, world.y, 0)
 end
 
 function on_message(self, message_id, message, sender)
@@ -140,29 +113,30 @@ function on_message(self, message_id, message, sender)
 			end
 		end
 
-	elseif message_id == hash("cursor_click") then
-		local data = weapons[self.weapon_type]
-		if not data then return end
-
-		local muzzle_pos = go.get_world_position()
-		local screen_pos = vmath.vector3(
-			message.x, message.y, 0
-		)
-		local target_pos = screen_to_world(screen_pos)
-		local direction = vmath.normalize(
-			target_pos - muzzle_pos
-		)
-		direction.z = 0
-
-		factory.create("#weapon_factory", muzzle_pos, nil, {
-			direction = direction,
-			sprite_id = data.sprite_id,
-			damage = data.damage
+	elseif message_id == hash("aim") then
+		local pos = go.get_position()
+		local delta = camera.screen_xy_to_world(message.x, message.y) - pos
+		delta.z = 0
+		if vmath.length_sqr(delta) < 0.01 then return end
+		self.aim = vmath.normalize(delta)
+		go.set_rotation(vmath.quat_rotation_z(math.atan2(delta.y, delta.x)), "/Gun")
+		go.set_position(self.aim * 22 + vmath.vector3(0, 0, 0.4), "/Gun")
+		sprite.set_vflip("/Gun#sprite", delta.x < 0)
+		if message.button == 0 or (not self.portal_gun and message.button == 2) then return end
+		pos.z = 0.6
+		factory.create("#weapon_factory", pos, nil, {
+			direction = self.aim,
+			speed = self.portal_gun and 900 or 600,
+			portal = self.portal_gun and message.button or 0
 		})
 	end
 end
 
 function on_input(self, action_id, action)
+	if action.pressed and (action_id == hash("pistol") or action_id == hash("portal_gun")) then
+		select_gun(self, action_id == hash("portal_gun"))
+		return
+	end
 	if action_id == hash("MoveUp") then
 		self.input_dir.y = 1
 	elseif action_id == hash("MoveDown") then
@@ -177,10 +151,4 @@ function on_input(self, action_id, action)
 		self.sprinting = action.pressed or (action.value and action.value > 0)
 		return
 	end
-end
-
-function on_reload(self)
-	-- Add reload-handling code here
-	-- Learn more: https://defold.com/manuals/hot-reload/
-	-- Remove this function if not needed
 end

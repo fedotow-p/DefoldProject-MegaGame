@@ -1,3 +1,6 @@
+images { image: "/assets/Art/png/BluePortla.png" }
+images { image: "/assets/Art/png/OrangePortla.png" }
+images { image: "/assets/Art/png/PortalGun.png" }
 images {
   image: "/assets/images/bullet.png"
 }

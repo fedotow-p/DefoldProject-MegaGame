@@ -1,7 +1,185 @@
-image: "/assets/Art/png/WhiteFloor.png"
+image: "/assets/Art/png/Prison.png"
 tile_width: 16
 tile_height: 16
+collision: "/assets/Art/png/Prison.png"
+convex_hulls {
+  index: 0
+  count: 4
+  collision_group: "portalCan"
+}
+convex_hulls {
+  index: 4
+  count: 4
+  collision_group: "portalCan"
+}
+convex_hulls {
+  index: 8
+  count: 4
+  collision_group: "portalCan"
+}
+convex_hulls {
+  index: 12
+  count: 4
+  collision_group: ""
+}
+convex_hulls {
+  index: 16
+  count: 4
+  collision_group: "portalCan"
+}
+convex_hulls {
+  index: 20
+  count: 4
+  collision_group: "portalCan"
+}
+convex_hulls {
+  index: 24
+  count: 4
+  collision_group: "portalCan"
+}
+convex_hulls {
+  index: 28
+  count: 4
+  collision_group: "portalCan"
+}
+convex_hulls {
+  index: 32
+  count: 4
+  collision_group: "portalCan"
+}
+convex_hulls {
+  index: 36
+  count: 4
+  collision_group: "portalCan"
+}
+convex_hulls {
+  index: 40
+  count: 4
+  collision_group: "portalCan"
+}
+convex_hulls {
+  index: 44
+  count: 4
+  collision_group: "portalCan"
+}
+convex_hulls {
+  index: 48
+  count: 4
+  collision_group: "portalCan"
+}
+convex_hulls {
+  index: 52
+  count: 4
+  collision_group: "portalCan"
+}
+convex_hulls {
+  index: 56
+  count: 4
+  collision_group: "portalCan"
+}
+convex_hulls {
+  index: 60
+  count: 4
+  collision_group: "portalCan"
+}
+convex_hulls {
+  index: 64
+  count: 4
+  collision_group: "portalCan"
+}
+convex_hulls {
+  index: 68
+  count: 4
+  collision_group: "portalCan"
+}
+convex_hulls {
+  index: 72
+  count: 4
+  collision_group: "portalCan"
+}
+convex_hulls {
+  index: 76
+  count: 4
+  collision_group: "portalCan"
+}
+convex_hulls {
+  index: 80
+  count: 4
+  collision_group: "portalCan"
+}
+convex_hulls {
+  index: 84
+  count: 4
+  collision_group: "portalCan"
+}
+convex_hulls {
+  index: 88
+  count: 4
+  collision_group: "portalCan"
+}
+convex_hulls {
+  index: 92
+  count: 4
+  collision_group: ""
+}
+convex_hulls {
+  index: 96
+  count: 4
+  collision_group: ""
+}
+convex_hulls {
+  index: 100
+  count: 10
+  collision_group: "obstacle"
+}
+convex_hulls {
+  index: 110
+  count: 8
+  collision_group: "obstacle"
+}
+convex_hulls {
+  index: 118
+  count: 0
+  collision_group: ""
+}
+convex_hulls {
+  index: 118
+  count: 4
+  collision_group: "portalCan"
+}
+convex_hulls {
+  index: 122
+  count: 4
+  collision_group: "portalCan"
+}
+convex_hulls {
+  index: 126
+  count: 4
+  collision_group: "portalCan"
+}
+convex_hulls {
+  index: 130
+  count: 4
+  collision_group: "portalCan"
+}
+convex_hulls {
+  index: 134
+  count: 10
+  collision_group: "obstacle"
+}
+convex_hulls {
+  index: 144
+  count: 0
+  collision_group: ""
+}
+convex_hulls {
+  index: 144
+  count: 0
+  collision_group: ""
+}
 collision_groups: "default"
+collision_groups: "obstacle"
+collision_groups: "portalCan"
 animations {
   id: "anim"
   start_tile: 1

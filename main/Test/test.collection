@@ -1,5 +1,53 @@
 name: "test"
 instances {
+  id: "GunRoomCrown"
+  prototype: "/main/Objects/Crown.go"
+  position { x: 4576 y: 672 z: -0.2 }
+}
+instances {
+  id: "GunRoomKey"
+  prototype: "/main/Objects/Door/Key.go"
+  position {
+    x: 1889.0
+    y: 224.0
+    z: -0.2
+  }
+}
+instances {
+  id: "KeyRoomDoor"
+  prototype: "/main/Objects/Door/DoubleDoor.go"
+  position {
+    x: 2304.0
+    y: 320.0
+    z: 0.1
+  }
+  rotation {
+    z: 1.0
+    w: 6.123234E-17
+  }
+}
+instances {
+  id: "GunRoomDoor"
+  prototype: "/main/Objects/Door/Door.go"
+  position {
+    x: 4288.0
+    y: 928.0
+    z: 0.1
+  }
+  rotation {
+    z: -0.70710677
+    w: 0.70710677
+  }
+  component_properties {
+    id: "door"
+    properties {
+      id: "requires_key"
+      value: "true"
+      type: PROPERTY_TYPE_BOOLEAN
+    }
+  }
+}
+instances {
   id: "Player"
   prototype: "/main/Player/Player.go"
   children: "Camera"
@@ -48,6 +96,50 @@ instances {
     y: 616.2549
   }
 }
+instances {
+  id: "KeyRoomDoor1"
+  prototype: "/main/Objects/Door/DoubleDoor.go"
+  position {
+    x: 2752.0
+    y: 699.0
+    z: 0.1
+  }
+}
+instances {
+  id: "KeyRoomDoor2"
+  prototype: "/main/Objects/Door/DoubleDoor.go"
+  position {
+    x: 3328.0
+    y: 320.0
+    z: 0.1
+  }
+  rotation {
+    z: 1.0
+    w: 6.123234E-17
+  }
+}
+instances {
+  id: "KeyRoomDoor3"
+  prototype: "/main/Objects/Door/DoubleDoor.go"
+  position {
+    x: 3712.0
+    y: 699.0
+    z: 0.1
+  }
+}
+instances {
+  id: "KeyRoomDoor4"
+  prototype: "/main/Objects/Door/DoubleDoor.go"
+  position {
+    x: 4112.0
+    y: 512.0
+    z: 0.1
+  }
+  rotation {
+    z: -0.70710677
+    w: 0.70710677
+  }
+}
 scale_along_z: 0
 embedded_instances {
   id: "Gun"
@@ -67,8 +159,8 @@ embedded_instances {
     z: 0.4
   }
   scale3 {
-    x: 4.0
-    y: 4.0
+    x: 2.0
+    y: 2.0
   }
 }
 embedded_instances {

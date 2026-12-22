@@ -7,9 +7,10 @@ go.property("enemy_shot", false)
 
 local portals = require "main.Weapons.portals"
 local OBSTACLE = hash("obstacle")
-local WALLS = { OBSTACLE }
-local TARGET_ENEMY = { OBSTACLE, hash("enemy") }
-local TARGET_PLAYER = { OBSTACLE, hash("player") }
+local PORTAL_WALL = hash("portalCan")
+local WALLS = { OBSTACLE, PORTAL_WALL }
+local TARGET_ENEMY = { OBSTACLE, PORTAL_WALL, hash("enemy") }
+local TARGET_PLAYER = { OBSTACLE, PORTAL_WALL, hash("player") }
 
 function init(self)
 	self.life = self.portal == 0 and 1.5 or 3
@@ -41,7 +42,7 @@ function update(self, dt)
 			go.delete()
 			return
 		end
-		if hit.group ~= OBSTACLE then
+		if hit.group ~= OBSTACLE and hit.group ~= PORTAL_WALL then
 			msg.post(hit.id, "bullet_hit", { damage = self.damage })
 			go.delete()
 			return

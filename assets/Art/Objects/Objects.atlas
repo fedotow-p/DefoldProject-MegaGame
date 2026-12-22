@@ -1,0 +1,8 @@
+images { image: "/assets/Art/png/Crown.png" }
+images { image: "/assets/Art/png/Key.png" }
+images { image: "/assets/Art/png/DoorMetalGunRoom.png" }
+images { image: "/assets/Art/png/DoorMetalR.png" }
+images {
+  image: "/assets/Art/png/DoorMetalL.png"
+}
+extrude_borders: 2

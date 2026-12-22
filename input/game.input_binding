@@ -1,4 +1,8 @@
 key_trigger {
+  input: KEY_E
+  action: "interact"
+}
+key_trigger {
   input: KEY_W
   action: "MoveUp"
 }

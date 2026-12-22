@@ -7,9 +7,20 @@ go.property("fire_interval", 1.1)
 local kinematic = require "main.kinematic"
 local PLAYER = hash("/Player")
 local OBSTACLE = hash("obstacle")
-local SIGHT_GROUPS = { OBSTACLE, hash("player") }
+local PORTAL_WALL = hash("portalCan")
+local SIGHT_GROUPS = { OBSTACLE, PORTAL_WALL, hash("player") }
 local CONTACT = hash("contact_point_response")
 local BULLET_HIT = hash("bullet_hit")
+local WALLS = { OBSTACLE, PORTAL_WALL }
+
+local function aim_pistol(self, direction)
+	local flip = direction.x < 0
+	local rotation = vmath.quat_rotation_z(math.atan2(direction.y, direction.x))
+	local offset = vmath.vector3(6, flip and -2 or 2, 0)
+	go.set_position(self.hand + vmath.rotate(rotation, offset), self.pistol)
+	go.set_rotation(rotation, self.pistol)
+	sprite.set_vflip(self.pistol_sprite, flip)
+end
 
 local function see_player(self, position)
 	if not go.exists(PLAYER) then return end
@@ -35,12 +46,15 @@ local function wander(self, dt)
 	return self.wander_direction * 0.6
 end
 
-local function shoot(self, position, aim, dt)
+local function shoot(self, position, aim, distance, dt)
 	self.shot_time = self.shot_time - dt
 	if self.shot_time > 0 then return end
 
-	position.z = 0.6
-	factory.create("#weapon_factory", position, nil, {
+	local grip = position + self.hand
+	local muzzle = grip + aim * math.min(15, distance)
+	if physics.raycast(position, grip, WALLS) or physics.raycast(grip, muzzle, WALLS) then return end
+	muzzle.z = 0.6
+	factory.create("#weapon_factory", muzzle, nil, {
 		direction = aim,
 		speed = 420,
 		enemy_shot = true
@@ -49,6 +63,11 @@ local function shoot(self, position, aim, dt)
 end
 
 function init(self)
+	self.hand = vmath.vector3(14, -12, 0.4)
+	self.pistol = factory.create("#pistol_factory")
+	go.set_parent(self.pistol, go.get_id(), false)
+	self.pistol_sprite = msg.url(nil, self.pistol, "sprite")
+	aim_pistol(self, vmath.vector3(1, 0, 0))
 	self.wander_time = 0
 	self.shot_time = self.fire_interval
 	self.strafe_sign = math.random(0, 1) == 0 and -1 or 1
@@ -61,7 +80,6 @@ function update(self, dt)
 	local aim, distance = see_player(self, position)
 	if aim then
 		self.wander_time = 0
-		shoot(self, position, aim, dt)
 
 		local radial = math.max(-1, math.min(1, (distance - self.preferred_distance) / 45))
 		local sideways = vmath.vector3(-aim.y, aim.x, 0) * (0.35 * self.strafe_sign)
@@ -74,7 +92,18 @@ function update(self, dt)
 	local facing = aim or self.move_direction
 	if math.abs(facing.x) > 0.1 then
 		sprite.set_hflip("#sprite", facing.x < 0)
+		self.hand.x = facing.x < 0 and -14 or 14
 	end
+	if aim then
+		local target = aim * distance - self.hand
+		target.z = 0
+		local range = vmath.length(target)
+		if range > 0.001 then
+			facing = target / range
+			shoot(self, position, facing, range, dt)
+		end
+	end
+	aim_pistol(self, facing)
 	go.set_position(go.get_position() + self.move_direction * (self.speed * dt))
 end
 
@@ -83,8 +112,8 @@ function on_message(self, message_id, message)
 
 	if message_id == BULLET_HIT then
 		self.hp = self.hp - message.damage
-		if self.hp <= 0 then go.delete() end
-	elseif message_id == CONTACT and message.other_group == OBSTACLE then
+		if self.hp <= 0 then go.delete(go.get_id(), true) end
+	elseif message_id == CONTACT and (message.other_group == OBSTACLE or message.other_group == PORTAL_WALL) then
 		kinematic.resolve_contact(self, message)
 		if self.move_direction and vmath.dot(self.move_direction, message.normal) < 0 then
 			self.wander_time = 0

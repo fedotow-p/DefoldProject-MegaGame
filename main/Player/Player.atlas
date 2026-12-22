@@ -1,4 +1,4 @@
 images {
-  image: "/assets/images/stickman.png"
+  image: "/assets/Art/png/Player.png"
 }
 extrude_borders: 2

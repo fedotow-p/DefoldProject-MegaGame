@@ -1,3 +1,4 @@
+go.property("has_key", false)
 go.property("speed", 300)
 go.property("sprint_multiplier", 1.4)
 go.property("accel", 1500)
@@ -5,11 +6,25 @@ go.property("sprint_accel", 1500)
 
 local portals = require "main.Weapons.portals"
 local kinematic = require "main.kinematic"
-local center = vmath.vector3(0, -5.5, 0)
+local center = vmath.vector3(0, -2.75, 0)
+local hand = vmath.vector3(17.5, -14.5, 0.4)
+
+local function position_gun(self)
+	local flip = self.aim.x < 0
+	local rotation = vmath.quat_rotation_z(math.atan2(self.aim.y, self.aim.x))
+	-- Offset from the grip to the sprite centre at the equipped weapon's scale.
+	local offset = self.portal_gun and vmath.vector3(14, 4, 0) or vmath.vector3(6, 2, 0)
+	if flip then offset.y = -offset.y end
+	go.set_rotation(rotation, "/Gun")
+	go.set_position(hand + vmath.rotate(rotation, offset), "/Gun")
+	sprite.set_vflip("/Gun#sprite", flip)
+end
 
 local function select_gun(self, enabled)
 	self.portal_gun = enabled
-	msg.post("/Gun#sprite", enabled and "enable" or "disable")
+	sprite.play_flipbook("/Gun#sprite", enabled and "PortalGun" or "Gun")
+	go.set_scale(enabled and 2 or 3, "/Gun")
+	position_gun(self)
 end
 
 function init(self)
@@ -80,27 +95,33 @@ function update(self, dt)
 end
 
 local function aim_at_cursor(self)
-	local delta = camera.screen_xy_to_world(self.cursor_x, self.cursor_y) - go.get_position()
+	local delta = camera.screen_xy_to_world(self.cursor_x, self.cursor_y) - (go.get_position() + hand)
 	delta.z = 0
 	if vmath.length_sqr(delta) < 0.01 then return false end
 	self.aim = vmath.normalize(delta)
-	go.set_rotation(vmath.quat_rotation_z(math.atan2(delta.y, delta.x)), "/Gun")
-	go.set_position(self.aim * 22 + vmath.vector3(0, 0, 0.4), "/Gun")
-	sprite.set_vflip("/Gun#sprite", delta.x < 0)
+	position_gun(self)
 	return true
 end
 
 function on_message(self, message_id, message, sender)
 	if self.dead then return end
 
-	if message_id == hash("bullet_hit") then
+	if message_id == hash("trigger_response") and message.enter then
+		if message.other_group == hash("key") then
+			self.has_key = true
+			go.delete(message.other_id)
+		elseif message.other_group == hash("crown") then
+			sys.exit(0)
+		end
+	elseif message_id == hash("bullet_hit") then
 		self.dead = true
 		msg.post(".", "release_input_focus")
 		msg.post("#collisionobject", "disable")
 		msg.post("#sprite", "disable")
 		msg.post("/Gun#sprite", "disable")
+		sys.exit(0)
 	elseif message_id == hash("contact_point_response") then
-		if message.other_group == hash("obstacle") then
+		if message.other_group == hash("obstacle") or message.other_group == hash("portalCan") then
 			kinematic.resolve_contact(self, message)
 			local normal = message.normal
 
@@ -121,6 +142,9 @@ function on_message(self, message_id, message, sender)
 		if not aim_at_cursor(self) then return end
 		if message.button == 0 or (not self.portal_gun and message.button == 2) then return end
 		local pos = go.get_position()
+		local origin = pos + hand
+		-- The hand can extend beyond the player's collider next to a wall.
+		if not portals.cast(pos, origin) then pos = origin end
 		pos.z = 0.6
 		factory.create("#weapon_factory", pos, nil, {
 			direction = self.aim,

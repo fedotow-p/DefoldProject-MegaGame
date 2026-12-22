@@ -3,14 +3,25 @@ go.property("direction", vmath.vector3(0,1,0))
 go.property("speed", 600)
 
 go.property("portal", 0)
+go.property("enemy_shot", false)
 
 local portals = require "main.Weapons.portals"
+local OBSTACLE = hash("obstacle")
+local WALLS = { OBSTACLE }
+local TARGET_ENEMY = { OBSTACLE, hash("enemy") }
+local TARGET_PLAYER = { OBSTACLE, hash("player") }
 
 function init(self)
 	self.life = self.portal == 0 and 1.5 or 3
 	if self.portal ~= 0 then
+		self.hit_groups = WALLS
 		go.set("#sprite", "tint", self.portal == 1 and vmath.vector4(0.1,0.5,1,1)
 			or vmath.vector4(1,0.45,0.05,1))
+	elseif self.enemy_shot then
+		self.hit_groups = TARGET_PLAYER
+		sprite.play_flipbook("#sprite", "bullet_enemy")
+	else
+		self.hit_groups = TARGET_ENEMY
 	end
 end
 
@@ -20,13 +31,18 @@ function update(self, dt)
 	-- Sweep the whole frame, including the distance left after crossing.
 	for i = 1, 4 do
 		local target = pos + self.direction * (self.speed * dt)
-		local hit = portals.cast(pos, target)
+		local hit = physics.raycast(pos, target, self.hit_groups)
 		if not hit then
 			pos = target
 			break
 		end
 		if self.portal ~= 0 then
 			portals.place(self.portal, hit)
+			go.delete()
+			return
+		end
+		if hit.group ~= OBSTACLE then
+			msg.post(hit.id, "bullet_hit", { damage = self.damage })
 			go.delete()
 			return
 		end

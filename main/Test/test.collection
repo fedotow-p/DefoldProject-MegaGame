@@ -16,6 +16,38 @@ instances {
     z: 2.0
   }
 }
+instances {
+  id: "Blue"
+  prototype: "/main/Weapons/Portal.go"
+}
+instances {
+  id: "Orange"
+  prototype: "/main/Weapons/Portal.go"
+}
+instances {
+  id: "Enemy"
+  prototype: "/main/Enemy/Enemy.go"
+  position {
+    x: 1501.0
+    y: 706.0
+  }
+}
+instances {
+  id: "Enemy1"
+  prototype: "/main/Enemy/Enemy.go"
+  position {
+    x: 1551.0885
+    y: 494.79053
+  }
+}
+instances {
+  id: "Enemy2"
+  prototype: "/main/Enemy/Enemy.go"
+  position {
+    x: 1630.1068
+    y: 616.2549
+  }
+}
 scale_along_z: 0
 embedded_instances {
   id: "Gun"
@@ -39,14 +71,6 @@ embedded_instances {
     y: 4.0
   }
 }
-instances {
-  id: "Blue"
-  prototype: "/main/Weapons/Portal.go"
-}
-instances {
-  id: "Orange"
-  prototype: "/main/Weapons/Portal.go"
-}
 embedded_instances {
   id: "Background"
   data: "components {\n"
@@ -63,6 +87,7 @@ embedded_instances {
   "restitution: 0.5\\n"
   "group: \\\"default\\\"\\n"
   "mask: \\\"player\\\"\\n"
+  "mask: \\\"enemy\\\"\\n"
   "\"\n"
   "}\n"
   ""

@@ -4,4 +4,7 @@ images { image: "/assets/Art/png/PortalGun.png" }
 images {
   image: "/assets/images/bullet.png"
 }
+images {
+  image: "/assets/images/bullet_enemy.png"
+}
 extrude_borders: 2

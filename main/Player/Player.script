@@ -4,6 +4,7 @@ go.property("accel", 1500)
 go.property("sprint_accel", 1500)
 
 local portals = require "main.Weapons.portals"
+local kinematic = require "main.kinematic"
 local center = vmath.vector3(0, -5.5, 0)
 
 local function select_gun(self, enabled)
@@ -47,6 +48,8 @@ local function move_toward_scalar(current, target, max_delta)
 end
 
 function update(self, dt)
+	if self.dead then return end
+
 	self.correction = vmath.vector3()
 	if vmath.length_sqr(self.input_dir) > 1 then
 		self.input_dir = vmath.normalize(self.input_dir)
@@ -88,31 +91,18 @@ local function aim_at_cursor(self)
 end
 
 function on_message(self, message_id, message, sender)
-	if message_id == hash("contact_point_response") then
+	if self.dead then return end
+
+	if message_id == hash("bullet_hit") then
+		self.dead = true
+		msg.post(".", "release_input_focus")
+		msg.post("#collisionobject", "disable")
+		msg.post("#sprite", "disable")
+		msg.post("/Gun#sprite", "disable")
+	elseif message_id == hash("contact_point_response") then
 		if message.other_group == hash("obstacle") then
-
+			kinematic.resolve_contact(self, message)
 			local normal = message.normal
-			local distance = message.distance
-
-			-- Разрешение коллизии
-			if distance > 0 then
-				local projection = vmath.dot(
-					self.correction, normal
-				)
-
-				local remaining = distance - projection
-
-				if remaining > 0 then
-					local compensation = normal * remaining
-
-					go.set_position(
-						go.get_position() + compensation
-					)
-
-					self.correction =
-						self.correction + compensation
-				end
-			end
 
 			-- Убираем скорость в направлении стены
 			local velocity_dot = vmath.dot(
@@ -141,6 +131,8 @@ function on_message(self, message_id, message, sender)
 end
 
 function on_input(self, action_id, action)
+	if self.dead then return end
+
 	if action.pressed and (action_id == hash("pistol") or action_id == hash("portal_gun")) then
 		select_gun(self, action_id == hash("portal_gun"))
 		return

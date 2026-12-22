@@ -16,6 +16,9 @@ high_dpi = 1
 [script]
 shared_state = 1
 
+[profiler]
+enabled = 0
+
 [windows]
 app_icon = /assets/app_icons/appicon.ico
 

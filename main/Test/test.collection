@@ -2,7 +2,11 @@ name: "test"
 instances {
   id: "GunRoomCrown"
   prototype: "/main/Objects/Crown.go"
-  position { x: 4576 y: 672 z: -0.2 }
+  position {
+    x: 4576.0
+    y: 672.0
+    z: -0.2
+  }
 }
 instances {
   id: "GunRoomKey"
@@ -138,6 +142,58 @@ instances {
   rotation {
     z: -0.70710677
     w: 0.70710677
+  }
+}
+instances {
+  id: "Door"
+  prototype: "/main/Objects/Door/Door.go"
+  position {
+    x: 160.0
+    y: 340.0
+  }
+  rotation {
+    z: 1.0
+    w: 6.123234E-17
+  }
+}
+instances {
+  id: "Door3"
+  prototype: "/main/Objects/Door/Door.go"
+  position {
+    x: 480.0
+    y: 340.0
+  }
+  rotation {
+    z: 1.0
+    w: 6.123234E-17
+  }
+}
+instances {
+  id: "Door4"
+  prototype: "/main/Objects/Door/Door.go"
+  position {
+    x: 480.0
+    y: 681.0
+  }
+}
+instances {
+  id: "Door5"
+  prototype: "/main/Objects/Door/Door.go"
+  position {
+    x: 800.0
+    y: 340.0
+  }
+  rotation {
+    z: 1.0
+    w: 6.123234E-17
+  }
+}
+instances {
+  id: "Door6"
+  prototype: "/main/Objects/Door/Door.go"
+  position {
+    x: 1120.0
+    y: 681.0
   }
 }
 scale_along_z: 0
